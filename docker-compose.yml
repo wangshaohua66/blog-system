@@ -1,0 +1,12 @@
+services:
+  blog-system:
+    build: .
+    ports:
+      - "80:80"
+    volumes:
+      - blog-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  blog-data:
+    driver: local

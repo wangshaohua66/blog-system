@@ -1,0 +1,29 @@
+# Backend
+backend/target/
+backend/*.log
+backend/data/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/*.log
+frontend/.vite/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Docker
+docker-compose.override.yml
