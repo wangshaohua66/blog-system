@@ -22,22 +22,24 @@ public class CommentService {
     private static final String COMMENTS_FILE = "comments.json";
     private static final String COMMENT_ID_FILE = "comment_id_counter.txt";
     private final ObjectMapper objectMapper;
-    private final Path commentsFilePath;
-    private final Path commentIdFilePath;
+    private Path dataDir;
+    private Path commentsFilePath;
+    private Path commentIdFilePath;
     private AtomicLong idCounter;
 
     public CommentService() {
         this.objectMapper = new ObjectMapper();
         this.objectMapper.registerModule(new JavaTimeModule());
         this.objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        this.commentsFilePath = Paths.get(DATA_DIR).resolve(COMMENTS_FILE);
-        this.commentIdFilePath = Paths.get(DATA_DIR).resolve(COMMENT_ID_FILE);
+        this.dataDir = Paths.get(DATA_DIR);
+        this.commentsFilePath = this.dataDir.resolve(COMMENTS_FILE);
+        this.commentIdFilePath = this.dataDir.resolve(COMMENT_ID_FILE);
     }
 
     @PostConstruct
     public void init() {
         try {
-            Files.createDirectories(Paths.get(DATA_DIR));
+            Files.createDirectories(dataDir);
             if (Files.exists(commentIdFilePath)) {
                 idCounter = new AtomicLong(Long.parseLong(Files.readString(commentIdFilePath)));
             } else {
@@ -79,7 +81,7 @@ public class CommentService {
 
     public List<Comment> getCommentsByBlogId(Long blogId) {
         return readComments().stream()
-                .filter(c -> c.getBlogId().equals(blogId) && "APPROVED".equals(c.getStatus()))
+                .filter(c -> c.getBlogId() != null && c.getBlogId().equals(blogId) && "APPROVED".equals(c.getStatus()))
                 .sorted((c1, c2) -> c2.getCreateTime().compareTo(c1.getCreateTime()))
                 .collect(Collectors.toList());
     }

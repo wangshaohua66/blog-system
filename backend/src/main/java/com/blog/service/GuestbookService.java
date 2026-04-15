@@ -22,22 +22,24 @@ public class GuestbookService {
     private static final String GUESTBOOK_FILE = "guestbook.json";
     private static final String GUESTBOOK_ID_FILE = "guestbook_id_counter.txt";
     private final ObjectMapper objectMapper;
-    private final Path guestbookFilePath;
-    private final Path guestbookIdFilePath;
+    private Path dataDir;
+    private Path guestbookFilePath;
+    private Path guestbookIdFilePath;
     private AtomicLong idCounter;
 
     public GuestbookService() {
         this.objectMapper = new ObjectMapper();
         this.objectMapper.registerModule(new JavaTimeModule());
         this.objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        this.guestbookFilePath = Paths.get(DATA_DIR).resolve(GUESTBOOK_FILE);
-        this.guestbookIdFilePath = Paths.get(DATA_DIR).resolve(GUESTBOOK_ID_FILE);
+        this.dataDir = Paths.get(DATA_DIR);
+        this.guestbookFilePath = this.dataDir.resolve(GUESTBOOK_FILE);
+        this.guestbookIdFilePath = this.dataDir.resolve(GUESTBOOK_ID_FILE);
     }
 
     @PostConstruct
     public void init() {
         try {
-            Files.createDirectories(Paths.get(DATA_DIR));
+            Files.createDirectories(dataDir);
             if (Files.exists(guestbookIdFilePath)) {
                 idCounter = new AtomicLong(Long.parseLong(Files.readString(guestbookIdFilePath)));
             } else {

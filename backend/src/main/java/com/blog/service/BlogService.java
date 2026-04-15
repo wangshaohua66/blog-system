@@ -158,19 +158,20 @@ public class BlogService {
     public PageResponse<Blog> getBlogsByPage(int page, int size, String keyword) {
         List<Blog> blogs = readBlogs();
 
-        // 关键词搜索过滤
         if (keyword != null && !keyword.trim().isEmpty()) {
             String lowerKeyword = keyword.toLowerCase();
             blogs = blogs.stream()
-                    .filter(blog ->
-                        blog.getTitle().toLowerCase().contains(lowerKeyword) ||
-                        blog.getContent().toLowerCase().contains(lowerKeyword) ||
-                        blog.getAuthor().toLowerCase().contains(lowerKeyword)
-                    )
+                    .filter(blog -> {
+                        String title = blog.getTitle();
+                        String content = blog.getContent();
+                        String author = blog.getAuthor();
+                        return (title != null && title.toLowerCase().contains(lowerKeyword)) ||
+                               (content != null && content.toLowerCase().contains(lowerKeyword)) ||
+                               (author != null && author.toLowerCase().contains(lowerKeyword));
+                    })
                     .collect(Collectors.toList());
         }
 
-        // 置顶文章排在前面，然后按创建时间降序排序
         blogs.sort((b1, b2) -> {
             if (b1.isPinned() && !b2.isPinned()) return -1;
             if (!b1.isPinned() && b2.isPinned()) return 1;
@@ -179,7 +180,6 @@ public class BlogService {
 
         long totalElements = blogs.size();
 
-        // 分页
         int fromIndex = Math.min(page * size, blogs.size());
         int toIndex = Math.min(fromIndex + size, blogs.size());
         List<Blog> pageContent = blogs.subList(fromIndex, toIndex);
