@@ -113,19 +113,22 @@ public class UserService {
     public User createUser(User user) {
         List<User> users = readUsers();
 
-        // 检查用户名是否已存在
-        if (users.stream().anyMatch(u -> u.getUsername().equals(user.getUsername()))) {
+        if (user.getUsername() != null && users.stream().anyMatch(u -> u.getUsername() != null && u.getUsername().equals(user.getUsername()))) {
             throw new RuntimeException("Username already exists: " + user.getUsername());
         }
 
         user.setId(idCounter.getAndIncrement());
-        user.setPassword(hashPassword(user.getPassword()));
+        if (user.getPassword() != null) {
+            user.setPassword(hashPassword(user.getPassword()));
+        }
+        if (user.getRole() == null) {
+            user.setRole("USER");
+        }
         saveIdCounter();
 
         users.add(user);
         writeUsers(users);
 
-        // 返回不包含密码的用户信息
         User result = new User();
         result.setId(user.getId());
         result.setUsername(user.getUsername());
